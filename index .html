@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบแจ้งซ่อม - ศูนย์วิจัยและฝึกอบรมทรัพยากรมนุษย์เพื่ออุตสาหกรรม</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Prompt', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen">
+
+    <nav class="bg-indigo-900 text-white px-4 py-2 flex justify-between items-center shadow-md sticky top-0 z-40">
+        <span class="text-xs sm:text-sm font-light text-indigo-200">ระบบจำลองการทำงาน (Prototype)</span>
+        <div class="space-x-2">
+            <button onclick="switchPage('requester')" id="nav-req" class="bg-indigo-700 px-3 py-1.5 rounded text-sm font-medium transition shadow">หน้าผู้แจ้งซ่อม</button>
+            <button onclick="openLoginModal()" id="nav-admin" class="hover:bg-indigo-800 px-3 py-1.5 rounded text-sm font-medium transition">หน้าแอดมิน/ช่างเทคนิค</button>
+        </div>
+    </nav>
+
+    <main id="requester-page" class="container mx-auto p-4 max-w-5xl">
+        <header class="flex flex-col sm:flex-row items-center gap-4 bg-white p-6 rounded-2xl shadow-sm mb-6 border border-gray-100">
+            <img src="https://img2.pic.in.th/461323324_1069561861838134_4480272615429504656_n.jpg" alt="Logo" class="h-20 w-auto object-contain rounded-lg">
+            <div class="text-center sm:text-left">
+                <h1 class="text-xl sm:text-2xl font-bold text-gray-900">ศูนย์วิจัยและฝึกอบรมทรัพยากรมนุษย์เพื่ออุตสาหกรรม</h1>
+                <p class="text-sm text-gray-500 mt-1">ระบบแจ้งซ่อมและบำรุงรักษาอุปกรณ์ครุภัณฑ์ออนไลน์</p>
+            </div>
+        </header>
+
+        <section class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-gray-100 mb-8">
+            <h2 class="text-lg font-semibold text-gray-900 mb-6 flex items-center gap-2 border-b pb-3">
+                <span class="p-2 bg-orange-100 text-orange-600 rounded-lg text-sm">📝</span> แบบฟอร์มแจ้งซ่อมอาการชำรุด
+            </h2>
+            
+            <form id="repairForm" onsubmit="handleFormSubmit(event)" class="space-y-5">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">ชื่อผู้แจ้ง <span class="text-red-500">*</span></label>
+                        <input type="text" id="req_name" list="name-suggestions" required class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none" placeholder="พิมพ์ชื่อ หรือเลือกจากรายการ">
+                        <datalist id="name-suggestions">
+                            <option value="สมชาย ใจดี">
+                            <option value="สมหญิง รักเรียน">
+                            <option value="ดร.สมศักดิ์ มุ่งมั่น">
+                        </datalist>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">วันที่พบปัญหา <span class="text-red-500">*</span></label>
+                        <textarea id="req_date" rows="1" required class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none resize-none" placeholder="ระบุวันที่ เช่น 12 มิ.ย. 2026"></textarea>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email สำหรับติดต่อกลับ <span class="text-red-500">*</span></label>
+                    <textarea id="req_email" rows="1" required class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none resize-none" placeholder="example@domain.com"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">กลุ่มงานที่สังกัด <span class="text-red-500">*</span></label>
+                    <select id="req_dept" required class="w-full border border-gray-300 rounded-lg p-3 text-sm bg-white focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none">
+                        <option value="" disabled selected>-- เลือกกลุ่มงาน --</option>
+                        <option value="กลุ่มงานส่งเสริมบริการวิชาการและอุตสาหกรรมสัมพันธ์">1. กลุ่มงานส่งเสริมบริการวิชาการและอุตสาหกรรมสัมพันธ์</option>
+                        <option value="กลุ่มงานพัฒนาเทคโนโลยีและทรัพยากรมนุษย์">2. กลุ่มงานพัฒนาเทคโนโลยีและทรัพยากรมนุษย์</option>
+                        <option value="กลุ่มงานบริหารและพัฒนาคุณภาพ">3. กลุ่มงานบริหารและพัฒนาคุณภาพ</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">ตำแหน่ง / ห้อง / อาคาร <span class="text-red-500">*</span></label>
+                    <textarea id="req_location" rows="2" required class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none" placeholder="ระบุสถานที่ให้ชัดเจน เช่น อาคาร A ชั้น 2 ห้องปฏิบัติการคอมพิวเตอร์ 204"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">อุปกรณ์/พื้นที่ที่ต้องการซ่อม <span class="text-red-500">*</span></label>
+                        <input type="text" id="req_asset_name" required class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none mb-2" placeholder="เช่น เครื่องปรับอากาศ, บานพับประตู">
+                        <input type="file" accept="image/*" class="block w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100 cursor-pointer">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">เลขครุภัณฑ์ (ถ้ามี)</label>
+                        <input type="text" id="req_asset_id" class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none mb-2" placeholder="เช่น ศว.69-001-2565">
+                        <input type="file" accept="image/*" class="block w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100 cursor-pointer">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">ภาพถ่ายจุดที่ชำรุดเสียหาย</label>
+                    <input type="file" accept="image/*" class="block w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100 cursor-pointer">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">รายละเอียดปัญหา / อาการชำรุด <span class="text-red-500">*</span></label>
+                    <textarea id="req_details" rows="4" required class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none" placeholder="อธิบายอาการเสียเพิ่มเติม เช่น เปิดสวิตซ์แล้วเครื่องไม่ทำงาน มีเสียงดังผิดปกติ หรือน้ำรั่วซึม"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">ระดับความเร่งด่วน</label>
+                    <div class="flex gap-6">
+                        <label class="flex items-center gap-2 cursor-pointer text-sm">
+                            <input type="radio" name="urgency" value="ต่ำ" checked class="text-orange-500 focus:ring-orange-500 h-4 w-4"> ต่ำ
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer text-sm">
+                            <input type="radio" name="urgency" value="ปานกลาง" class="text-orange-500 focus:ring-orange-500 h-4 w-4"> ปานกลาง
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer text-sm">
+                            <input type="radio" name="urgency" value="สูง" class="text-orange-500 focus:ring-orange-500 h-4 w-4"> <span class="text-red-600 font-medium">สูง</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="pt-4">
+                    <button type="submit" class="w-full sm:w-auto px-8 py-3 bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded-lg shadow-md hover:shadow-lg transition-all text-center block mx-auto">
+                        ส่งคำขอแจ้งซ่อม
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                <span class="p-2 bg-blue-100 text-blue-600 rounded-lg text-sm">📊</span> ติดตามสถานะรายการแจ้งซ่อมของคุณ
+            </h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm border-collapse">
+                    <thead>
+                        <tr class="bg-gray-100 text-gray-700 font-medium border-b border-gray-200">
+                            <th class="p-3">รหัสงาน</th>
+                            <th class="p-3">วันที่แจ้ง</th>
+                            <th class="p-3">รายละเอียด</th>
+                            <th class="p-3 text-center">สถานะ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="user-status-table">
+                        </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <main id="admin-page" class="hidden container mx-auto p-4 max-w-7xl">
+        <div class="flex flex-col lg:flex-row gap-6 mt-4">
+            
+            <aside class="w-full lg:w-64 bg-white p-5 rounded-2xl shadow-sm border border-gray-100 h-fit space-y-5">
+                <h3 class="font-bold text-gray-900 text-base border-b pb-2 flex items-center gap-2">🕵️‍♂️ ตัวกรองข้อมูล</h3>
+                <div>
+                    <label class="block text-xs font-medium text-gray-500 mb-1">กรองตามสถานะ</label>
+                    <select id="filter-status" onchange="applyFilters()" class="w-full border border-gray-300 rounded-lg p-2 text-xs bg-white">
+                        <option value="ทั้งหมด">ทั้งหมด</option>
+                        <option value="รอรับงาน">รอรับงาน</option>
+                        <option value="กำลังดำเนินการ">กำลังดำเนินการ</option>
+                        <option value="ไม่สามารถซ่อมแซ่มได้">ไม่สามารถซ่อมแซ่มได้</option>
+                        <option value="เสร็จสิ้น">เสร็จสิ้น</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-500 mb-1">กรองตามความเร่งด่วน</label>
+                    <select id="filter-urgency" onchange="applyFilters()" class="w-full border border-gray-300 rounded-lg p-2 text-xs bg-white">
+                        <option value="ทั้งหมด">ทั้งหมด</option>
+                        <option value="ต่ำ">ต่ำ</option>
+                        <option value="ปานกลาง">ปานกลาง</option>
+                        <option value="สูง">สูง</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-500 mb-1">ช่างผู้รับผิดชอบ</label>
+                    <select id="filter-tech" onchange="applyFilters()" class="w-full border border-gray-300 rounded-lg p-2 text-xs bg-white">
+                        <option value="ทั้งหมด">ทั้งหมด</option>
+                        <option value="ยังไม่มอบหมาย">ยังไม่มอบหมาย</option>
+                        <option value="ช่างสมศักดิ์">ช่างสมศักดิ์</option>
+                        <option value="ช่างธีรภัทร์">ช่างธีรภัทร์</option>
+                    </select>
+                </div>
+                <div class="pt-2 border-t border-dashed border-gray-200">
+                    <span class="text-[11px] text-gray-400 block bg-gray-50 p-2 rounded border border-gray-100">
+                        🔗 <strong>Data Integration:</strong> จำลองการเชื่อมต่อเรียกคิวและบันทึกผลไปยังระบบ Canva Sheet อัตโนมัติแบบ Real-time
+                    </span>
+                </div>
+            </aside>
+
+            <div class="flex-1 space-y-6">
+                <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-sm text-center">
+                        <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">งานทั้งหมด</p>
+                        <p id="kpi-total" class="text-2xl sm:text-3xl font-bold text-gray-900 mt-1">0</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-sm text-center">
+                        <p class="text-xs font-medium text-gray-500 uppercase tracking-wider text-gray-400">งานที่ยังไม่ได้เริ่ม</p>
+                        <p id="kpi-wait" class="text-2xl sm:text-3xl font-bold text-gray-500 mt-1">0</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-sm text-center">
+                        <p class="text-xs font-medium text-blue-500 uppercase tracking-wider">กำลังดำเนินการ</p>
+                        <p id="kpi-process" class="text-2xl sm:text-3xl font-bold text-blue-600 mt-1">0</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-sm text-center">
+                        <p class="text-xs font-medium text-green-500 uppercase tracking-wider">ดำเนินการเสร็จสิ้น</p>
+                        <p id="kpi-done" class="text-2xl sm:text-3xl font-bold text-green-600 mt-1">0</p>
+                    </div>
+                </section>
+
+                <section class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
+                    <h3 class="font-bold text-gray-900 text-lg mb-4 flex items-center gap-2">🛠️ รายการคำขอแจ้งซ่อมทั้งหมด</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs border-collapse min-w-[900px]">
+                            <thead>
+                                <tr class="bg-gray-100 text-gray-700 font-medium border-b border-gray-200">
+                                    <th class="p-3 w-20">รหัสงาน</th>
+                                    <th class="p-3 w-24">วันที่แจ้ง</th>
+                                    <th class="p-3 w-24">ผู้แจ้ง</th>
+                                    <th class="p-3">รายละเอียด</th>
+                                    <th class="p-3 text-center w-24">ความเร่งด่วน</th>
+                                    <th class="p-3 w-32">ช่างผู้รับผิดชอบ</th>
+                                    <th class="p-3 w-28">วันที่แล้วเสร็จ</th>
+                                    <th class="p-3 text-center w-28">สถานะ</th>
+                                    <th class="p-3 text-center w-36">การจัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-task-table">
+                                </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <div id="login-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl p-6 shadow-2xl border border-gray-100 relative animate-in fade-in zoom-in duration-200">
+            <h3 class="text-lg font-bold text-center text-gray-900 mb-4 flex flex-col items-center gap-2">
+                <span class="p-3 bg-indigo-100 text-indigo-700 rounded-full text-xl">🔒</span> เข้าสู่ระบบสำหรับ ADMIN
+            </h3>
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-gray-700 mb-1">Username</label>
+                    <input type="text" id="admin_user" required class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-600 outline-none" placeholder="กรอกชื่อผู้ใช้งาน">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" id="admin_pass" required class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-600 outline-none" placeholder="กรอกรหัสผ่าน">
+                </div>
+                <div id="login-error" class="hidden text-xs text-red-500 font-medium text-center">❌ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง!</div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closeLoginModal()" class="flex-1 py-2 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 transition">ยกเลิก</button>
+                    <button type="submit" class="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg transition shadow">ยืนยัน</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 1. จำลองฐานข้อมูลหลัก (Database Array) สอดคล้องกับโครงสร้าง Canva Sheet
+        let repairData = [
+            { id: "REP-0001", date: "12 มิ.ย. 2026", name: "สมชาย ใจดี", dept: "กลุ่มงานบริหารและพัฒนาคุณภาพ", details: "เครื่องปรับอากาศห้อง 202 มีน้ำรั่วซึมและไม่เย็น", urgency: "สูง", status: "รอรับงาน", technician: "ยังไม่มอบหมาย", finishDate: "" },
+            { id: "REP-0002", date: "11 มิ.ย. 2026", name: "สมหญิง รักเรียน", dept: "กลุ่มงานส่งเสริมบริการวิชาการฯ", details: "หลอดไฟทางเดิน อาคาร B ดับจำนวน 2 ดวง", urgency: "ปานกลาง", status: "กำลังดำเนินการ", technician: "ช่างสมศักดิ์", finishDate: "" },
+            { id: "REP-0003", date: "10 มิ.ย. 2026", name: "ดร.สมศักดิ์ มุ่งมั่น", dept: "กลุ่มงานพัฒนาเทคโนโลยีฯ", details: "จอภาพคอมพิวเตอร์ประจำโต๊ะแล็บเปิดไม่ติด", urgency: "ต่ำ", status: "ไม่สามารถซ่อมแซ่มได้", technician: "ช่างธีรภัทร์", finishDate: "" },
+            { id: "REP-0004", date: "09 มิ.ย. 2026", name: "นายสมชาย ใจดี", dept: "กลุ่มงานบริหารและพัฒนาคุณภาพ", details: "กลอนประตูห้องน้ำชาย ชั้น 1 ล็อกไม่ได้", urgency: "ปานกลาง", status: "เสร็จสิ้น", technician: "ช่างสมศักดิ์", finishDate: "2026-06-10" }
+        ];
+
+        let isAdminAuthenticated = false;
+
+        // เรียกฟังก์ชันเพื่อโหลดข้อมูลตารางเมื่อเปิดหน้าเว็บครั้งแรก
+        window.onload = function() {
+            renderUserTable();
+            renderAdminTable();
+            updateKPIs();
+        };
+
+        // สลับมุมมองหน้าจอ
+        function switchPage(page) {
+            const reqPage = document.getElementById('requester-page');
+            const adminPage = document.getElementById('admin-page');
+            const navReq = document.getElementById('nav-req');
+            const navAdmin = document.getElementById('nav-admin');
+
+            if (page === 'requester') {
+                reqPage.classList.remove('hidden');
+                adminPage.classList.add('hidden');
+                navReq.className = "bg-indigo-700 px-3 py-1.5 rounded text-sm font-medium transition shadow";
+                navAdmin.className = "hover:bg-indigo-800 px-3 py-1.5 rounded text-sm font-medium transition";
+            } else if (page === 'admin' && isAdminAuthenticated) {
+                reqPage.classList.add('hidden');
+                adminPage.classList.remove('hidden');
+                navReq.className = "hover:bg-indigo-800 px-3 py-1.5 rounded text-sm font-medium transition";
+                navAdmin.className = "bg-indigo-700 px-3 py-1.5 rounded text-sm font-medium transition shadow";
+            }
+        }
+
+        // เปิด Popup ล็อกอินสำหรับแอดมิน
+        function openLoginModal() {
+            if (isAdminAuthenticated) {
+                switchPage('admin');
+            } else {
+                document.getElementById('login-modal').classList.remove('hidden');
+                document.getElementById('login-error').classList.add('hidden');
+            }
+        }
+
+        // ปิด Popup ล็อกอิน
+        function closeLoginModal() {
+            document.getElementById('login-modal').classList.add('hidden');
+        }
+
+        // จัดการเข้าสู่ระบบ Admin เช็คเงื่อนไขตามบรีฟกำหนด (RTCI / 1234)
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('admin_user').value;
+            const pass = document.getElementById('admin_pass').value;
+
+            if (user === "RTCI" && pass === "1234") {
+                isAdminAuthenticated = true;
+                closeLoginModal();
+                switchPage('admin');
+                // ล้างฟอร์มโดยไม่ให้แสดงค้าง
+                document.getElementById('admin_user').value = '';
+                document.getElementById('admin_pass').value = '';
+            } else {
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        }
+
+        // ฟังก์ชันช่วยจัดสีป้ายสถานะตามโจทย์ระบุ
+        function getStatusBadge(status) {
+            switch(status) {
+                case 'รอรับงาน': return `<span class="bg-gray-400 text-white px-2 py-1 rounded text-xs font-medium">⚪ รอรับงาน</span>`;
+                case 'กำลังดำเนินการ': return `<span class="bg-blue-600 text-white px-2 py-1 rounded text-xs font-medium">🔵 กำลังดำเนินการ</span>`;
+                case 'ไม่สามารถซ่อมแซ่มได้': return `<span class="bg-red-600 text-white px-2 py-1 rounded text-xs font-medium">🔴 ไม่สามารถซ่อมแซ่มได้</span>`;
+                case 'เสร็จสิ้น': return `<span class="bg-green-600 text-white px-2 py-1 rounded text-xs font-medium">🟢 เสร็จสิ้น</span>`;
+                default: return status;
+            }
+        }
+
+        // วาดตารางสถานะของฝั่งผู้ใช้ทั่วไป
+        function renderUserTable() {
+            const tbody = document.getElementById('user-status-table');
+            tbody.innerHTML = repairData.map(item => `
+                <tr class="border-b border-gray-100 hover:bg-gray-50 transition">
+                    <td class="p-3 font-semibold text-gray-600">${item.id}</td>
+                    <td class="p-3 text-gray-500">${item.date}</td>
+                    <td class="p-3 max-w-xs truncate" title="${item.details}">${item.details}</td>
+                    <td class="p-3 text-center">${getStatusBadge(item.status)}</td>
+                </tr>
+            `).join('');
+        }
+
+        // วาดตารางการจัดการหลังบ้านของฝั่งแอดมิน
+        function renderAdminTable(dataToRender = repairData) {
+            const tbody = document.getElementById('admin-task-table');
+            tbody.innerHTML = dataToRender.map(item => {
+                const urgencyColor = item.urgency === 'สูง' ? 'text-red-600 font-bold' : (item.urgency === 'ปานกลาง' ? 'text-amber-600' : 'text-gray-500');
+                return `
+                    <tr class="border-b border-gray-100 hover:bg-gray-50 transition">
+                        <td class="p-3 font-semibold">${item.id}</td>
+                        <td class="p-3 text-gray-500">${item.date}</td>
+                        <td class="p-3 font-medium">${item.name}</td>
+                        <td class="p-3 max-w-xs truncate" title="${item.details}">${item.details}</td>
+                        <td class="p-3 text-center ${urgencyColor}">${item.urgency}</td>
+                        <td class="p-2">
+                            <select onchange="updateTechnician('${item.id}', this.value)" class="border rounded p-1 w-full bg-white text-xs">
+                                <option ${item.technician === 'ยังไม่มอบหมาย' ? 'selected' : ''}>ยังไม่มอบหมาย</option>
+                                <option ${item.technician === 'ช่างสมศักดิ์' ? 'selected' : ''}>ช่างสมศักดิ์</option>
+                                <option ${item.technician === 'ช่างธีรภัทร์' ? 'selected' : ''}>ช่างธีรภัทร์</option>
+                            </select>
+                        </td>
+                        <td class="p-2">
+                            <input type="date" value="${item.finishDate}" onchange="updateFinishDate('${item.id}', this.value)" class="border rounded p-1 w-full text-xs bg-white">
+                        </td>
+                        <td class="p-3 text-center">${getStatusBadge(item.status)}</td>
+                        <td class="p-2 text-center space-x-1 whitespace-nowrap">
+                            <button onclick="quickAction('${item.id}', 'Accept')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] px-2 py-1 rounded font-medium transition">รับงาน/มอบหมาย</button>
+                            <button onclick="quickAction('${item.id}', 'Status')" class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[11px] px-2 py-1 rounded font-medium transition">เปลี่ยนสถานะ</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // คำนวณสรุปข้อมูลตัวเลข (KPIs) บน Dashboard
+        function updateKPIs() {
+            document.getElementById('kpi-total').innerText = repairData.length;
+            document.getElementById('kpi-wait').innerText = repairData.filter(i => i.status === 'รอรับงาน').length;
+            document.getElementById('kpi-process').innerText = repairData.filter(i => i.status === 'กำลังดำเนินการ').length;
+            document.getElementById('kpi-done').innerText = repairData.filter(i => i.status === 'เสร็จสิ้น').length;
+        }
+
+        // จัดการเพิ่มข้อมูลผ่านแบบฟอร์มของผู้แจ้งซ่อม
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            const nextId = "REP-" + String(repairData.length + 1).padStart(4, '0');
+            const checkedUrgency = document.querySelector('input[name="urgency"]:checked').value;
+
+            const newRecord = {
+                id: nextId,
+                date: document.getElementById('req_date').value,
+                name: document.getElementById('req_name').value,
+                dept: document.getElementById('req_dept').value,
+                details: `${document.getElementById('req_asset_name').value} - ${document.getElementById('req_details').value} (สถานที่: ${document.getElementById('req_location').value})`,
+                urgency: checkedUrgency,
+                status: "รอรับงาน",
+                technician: "ยังไม่มอบหมาย",
+                finishDate: ""
+            };
+
+            // บันทึกเข้า Array (สมมุติกระบวนการ Write ไปยัง Canva Sheet หลังบ้าน)
+            repairData.unshift(newRecord); 
+
+            // เคลียร์และรีเซ็ตค่าฟอร์ม
+            document.getElementById('repairForm').reset();
+            alert(`🎉 ส่งข้อมูลคำแจ้งซ่อมเรียบร้อยแล้ว!\nรหัสอ้างอิงของคุณคือ: ${nextId}`);
+
+            // อัปเดตตารางแสดงผลทันทีแบบ Dynamic
+            renderUserTable();
+            renderAdminTable();
+            updateKPIs();
+        }
+
+        // การจัดการฝั่งแอดมิน: เปลี่ยนชื่อช่าง
+        function updateTechnician(id, value) {
+            let item = repairData.find(i => i.id === id);
+            if (item) {
+                item.technician = value;
+                if(value !== "ยังไม่มอบหมาย" && item.status === "รอรับงาน") {
+                    item.status = "กำลังดำเนินการ";
+                }
+                refreshAdminDashboard();
+            }
+        }
+
+        // การจัดการฝั่งแอดมิน: เปลี่ยนวันที่แล้วเสร็จ
+        function updateFinishDate(id, value) {
+            let item = repairData.find(i => i.id === id);
+            if (item) {
+                item.finishDate = value;
+                if(value !== "") {
+                    item.status = "เสร็จสิ้น";
+                }
+                refreshAdminDashboard();
+            }
+        }
+
+        // ปุ่ม Action ลัดในแต่ละแถวของแอดมิน
+        function quickAction(id, type) {
+            let item = repairData.find(i => i.id === id);
+            if (!item) return;
+
+            if (type === 'Accept') {
+                if(item.technician === "ยังไม่มอบหมาย") {
+                    item.technician = "ช่างสมศักดิ์"; // ค่าสมมุติเริ่มต้น
+                }
+                item.status = "กำลังดำเนินการ";
+                alert(`อัปเดตสถานะงาน ${id} เป็น: กำลังดำเนินการ (มอบหมายให้ ${item.technician})`);
+            } else if (type === 'Status') {
+                const statusList = ["รอรับงาน", "กำลังดำเนินการ", "ไม่สามารถซ่อมแซ่มได้", "เสร็จสิ้น"];
+                let currentIndex = statusList.indexOf(item.status);
+                let nextIndex = (currentIndex + 1) % statusList.length;
+                item.status = statusList[nextIndex];
+                
+                if (item.status === "เสร็จสิ้น" && !item.finishDate) {
+                    item.finishDate = new Date().toISOString().split('T')[0];
+                }
+            }
+            refreshAdminDashboard();
+        }
+
+        // ประมวลผลตัวกรองข้อมูลฝั่งแอดมิน (Filters Sidebar)
+        function applyFilters() {
+            const statusFilter = document.getElementById('filter-status').value;
+            const urgencyFilter = document.getElementById('filter-urgency').value;
+            const techFilter = document.getElementById('filter-tech').value;
+
+            let filtered = repairData.filter(item => {
+                let matchStatus = (statusFilter === 'ทั้งหมด') || (item.status === statusFilter);
+                let matchUrgency = (urgencyFilter === 'ทั้งหมด') || (item.urgency === urgencyFilter);
+                let matchTech = (techFilter === 'ทั้งหมด') || 
+                                (techFilter === 'ยังไม่มอบหมาย' && item.technician === 'ยังไม่มอบหมาย') ||
+                                (item.technician === techFilter);
+                return matchStatus && matchUrgency && matchTech;
+            });
+
+            renderAdminTable(filtered);
+        }
+
+        // บังคับการวาด UI ฝั่งแอดมินใหม่ทั้งหมดให้สัมพันธ์กัน
+        function refreshAdminDashboard() {
+            renderUserTable();
+            applyFilters();
+            updateKPIs();
+        }
+    </script>
+</body>
+</html>
